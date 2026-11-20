@@ -602,6 +602,52 @@ def plot_voltages_heatmap(data, key, phase='V1_mag', limit=None, save=False):
     return
 
 
+def plot_machine_dq_current(data, key, plant, save=False):
+    """
+    Plot generator's armature current in dq-axis reference frame.
+
+    Parameters
+    ----------
+    data : dictionary
+        Dictionary holding simulation data.
+    key : str
+        String identifying dictionary key with information
+        on type and location of the short-circuit. Then,
+        data[key] is a pandas DataFrame with simulation signals
+        for that particular case, e.g. data['SC3-BUS2'] holds
+        data for the three-phase short circuit at bus number 2.
+    plant : str
+        String identifying machine for which signals will
+        be plotted, e.g. 'PowerPlant_07'.
+    save : bool, default=False
+        Indicator for saving the figure to external file.
+
+    Returns
+    -------
+    Shows a matplotlib figure.
+    """
+    data = data[key]
+    id = data[plant + '/id_SM1'].values
+    iq = data[plant + '/iq_SM1'].values
+    time = data['time'].values
+    fig = plt.figure(figsize=(5.5, 4.5), layout='constrained')
+    ax = fig.add_subplot(111)
+    ax.axhline(y=0, c='dimgrey', lw=1.5, zorder=-1)
+    ax.axvline(x=0, c='dimgrey', lw=1.5, zorder=-1)
+    ax.plot(id, iq, c='dimgrey', ls='-', lw=0.5, zorder=-1)
+    sc = ax.scatter(id, iq, c=time, cmap='Accent', marker='o', s=8, zorder=1)
+    cb = plt.colorbar(sc, ax=ax, orientation='vertical', fraction=0.15, pad=0.1)
+    ax.set_xlabel('id (pu)')
+    ax.set_ylabel('iq (pu)')
+    ax.grid(which='major', axis='both')
+
+    if save:
+        plt.savefig(key + ':' + plant + '_idq.pdf')
+    plt.show()
+
+    return
+
+
 def plot_machine_multi_figure(data, key, plant, save=False):
     """
     Plot machine signals with multiple subplots.
@@ -873,7 +919,8 @@ def features_engineering(path):
         selected_keys = [key for key in data_all.keys() if key != 'README']
     elif sc_duration == '300':
         # Extract data for middle-points only. We don't consider
-        # main bus faults lasting 300 ms, as these are too severe.
+        # main bus faults lasting 300 ms, as these are too severe
+        # for the present use case. Adjust as necessary.
         middle_points = [f'BUS{point}' for point in range(40, 73)]
         for key in data_all.keys():
             if key == 'README':
@@ -885,6 +932,8 @@ def features_engineering(path):
         raise ValueError()
 
     # Engineer features and targets.
+    # Features extraction uses hard-coded time values
+    # for the present use case. Adjust as necessary.
     features = {}
     targets = {}
     for key in selected_keys:
@@ -904,8 +953,6 @@ def features_engineering(path):
                     raise ValueError()
                 # Add scenario features.
                 features[key].extend([v1, v2])
-        # Add short-circuit duration as a feature.
-        #features[key].append(float(sc_duration) / 1000.)  # seconds
 
         # TSI analysis.
         tsi = tsi_from_angle(data)

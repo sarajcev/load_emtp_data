@@ -187,6 +187,7 @@ def filter_signal(signal, filter_type='median', window=21):
 
     if filter_type == 'median':
         # Moving median filter.
+        # noinspection bad-argument-type
         sf = median_filter(signal, kernel_size=window)
     elif filter_type == 'mean':
         # Moving average (MA) filter.
@@ -587,7 +588,7 @@ def plot_voltages_heatmap(data, key, phase='V1_mag', limit=None, save=False):
 
     Returns
     -------
-    Maplotlib plot with a heatmap display of bus voltages.
+    Matplotlib plot with a heatmap display of bus voltages.
     """
     data = data[key]
     time = data['time'].values

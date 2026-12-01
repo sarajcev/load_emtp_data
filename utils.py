@@ -200,6 +200,33 @@ def filter_signal(signal, filter_type='median', window=21):
     return yhat
 
 
+def add_signal_noise(signal, sigma=0.1):
+    """
+    Introduce a Gaussian noise N(0, sigma) into the raw
+    measurements signal.
+
+    Parameters
+    ----------
+    signal : array-like
+        Array holding time-domain signal values.
+    sigma : float, default=0.1
+        Noise level as a standard deviation of the Gaussian
+        distribution.
+
+    Returns
+    -------
+    signal_with_noise : array-like
+        Array with time-domain signal values corrupted by noise.
+    """
+    from scipy.stats import distributions
+
+    n = len(signal)
+    gauss_noise = distributions.norm(loc=0, scale=sigma).rvs(n)
+    signal_with_noise = signal + gauss_noise
+
+    return signal_with_noise
+
+
 def plot_machine_signals(data, category, title=False, xlim=None, save=False):
     """
     Plot EMTP-RV simulation signals for the machines.

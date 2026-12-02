@@ -280,8 +280,6 @@ def plot_machine_signals(data, category, title=False, xlim=None, save=False):
         plt.savefig(category + '_signals.pdf')
     plt.show()
 
-    return
-
 
 def plot_machine_delta_signals(data, title=False, lims=None, save=False):
     """
@@ -351,8 +349,6 @@ def plot_machine_delta_signals(data, title=False, lims=None, save=False):
         plt.savefig('machine_delta_signals.pdf')
     plt.show()
 
-    return
-
 
 def plot_frequency(data, list_of_nodes, raw=True, xlim=None,
                    save=False, **kwargs):
@@ -409,8 +405,6 @@ def plot_frequency(data, list_of_nodes, raw=True, xlim=None,
         plt.savefig('frequency.pdf')
     plt.show()
 
-    return
-
 
 def plot_bus_voltages_rms(data, bus, xlim=None, title=False, save=False):
     """
@@ -455,8 +449,6 @@ def plot_bus_voltages_rms(data, bus, xlim=None, title=False, save=False):
     if save:
         plt.savefig(bus + '.pdf')
     plt.show()
-
-    return
 
 
 def plot_bus_voltage(data, key, bus, t_sc=0.1, limit=None,
@@ -552,12 +544,9 @@ def plot_bus_voltage(data, key, bus, t_sc=0.1, limit=None,
     cb = plt.colorbar(sc, ax=ax, orientation='vertical', fraction=0.15, pad=0.1)
     cb.set_label('Time (s)')
     fig.tight_layout()
-
     if save:
-        plt.savefig(key + ':' + bus + '.pdf')
+        plt.savefig(key + '-' + bus + '.pdf')
     plt.show()
-
-    return
 
 
 def plot_voltages_heatmap(data, key, phase='V1_mag', limit=None, save=False):
@@ -627,8 +616,6 @@ def plot_voltages_heatmap(data, key, phase='V1_mag', limit=None, save=False):
         plt.savefig(key+'-heatmap' + '.pdf')
     plt.show()
 
-    return
-
 
 def plot_machine_dq_current(data, key, plant, save=False):
     """
@@ -668,12 +655,53 @@ def plot_machine_dq_current(data, key, plant, save=False):
     ax.set_xlabel('id (pu)')
     ax.set_ylabel('iq (pu)')
     ax.grid(which='major', axis='both')
-
     if save:
-        plt.savefig(key + ':' + plant + '_idq.pdf')
+        plt.savefig(key + '-' + plant + '_idq.pdf')
     plt.show()
 
-    return
+
+def plot_power_trajectory(data, key, plant, save=False):
+    """
+    Plot power plant's active and reactive power using a
+    polar plot to show trajectory. This can then be converted
+    to the impedance plane.
+
+    Parameters
+    ----------
+    data : dictionary
+        Dictionary holding simulation data.
+    key : str
+        String identifying dictionary key with information
+        on type and location of the short-circuit. Then,
+        data[key] is a pandas DataFrame with simulation signals
+        for that particular case, e.g. data['SC3-BUS2'] holds
+        data for the three-phase short circuit at bus number 2.
+    plant : str
+        String identifying machine for which signals will
+        be plotted, e.g. 'PowerPlant_07'.
+    save : bool, default=False
+        Indicator for saving the figure to external file.
+
+    Returns
+    -------
+    Shows a matplotlib figure.
+    """
+    data = data[key]
+    time = data['time'].values
+    P = data[plant + '/P'].values
+    Q = data[plant + '/Q'].values
+    Z = P + 1j*Q  # complex value
+    mod = np.abs(Z)
+    phi = np.angle(Z)
+
+    fig = plt.figure(figsize=(5.5, 4.5), layout='constrained')
+    ax = fig.add_subplot(111, projection='polar')
+    sc = ax.scatter(phi, mod, c=time, cmap='cividis', marker='o', s=8, zorder=1)
+    cb = plt.colorbar(sc, ax=ax, orientation='vertical', fraction=0.15, pad=0.1)
+    cb.set_label('Time (s)')
+    if save:
+        plt.savefig(key + '-' + plant + 'PQ.pdf')
+    plt.show()
 
 
 def plot_machine_multi_figure(data, key, plant, save=False):
@@ -748,12 +776,9 @@ def plot_machine_multi_figure(data, key, plant, save=False):
     ax_le2.set_xlabel('id (pu)')
     ax_le2.set_ylabel('iq (pu)')
     ax_le2.grid()
-
     if save:
-        plt.savefig(key + ':' + plant + '.pdf')
+        plt.savefig(key + '-' + plant + '.pdf')
     plt.show()
-
-    return
 
 
 def plot_ren_multi_figure(data, key, plant, save=False):
@@ -821,12 +846,9 @@ def plot_ren_multi_figure(data, key, plant, save=False):
     ax_bot.set_xlabel('Time (s)')
     ax_bot.set_ylabel('FRT flag')
     ax_bot.grid()
-
     if save:
-        plt.savefig(key + ':' + plant + '.pdf')
+        plt.savefig(key + '-' + plant + '.pdf')
     plt.show()
-
-    return
 
 
 def tsi_from_angle(data, tol=60):

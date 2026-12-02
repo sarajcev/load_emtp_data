@@ -696,6 +696,7 @@ def plot_power_trajectory(data, key, plant, save=False):
 
     fig = plt.figure(figsize=(5.5, 4.5), layout='constrained')
     ax = fig.add_subplot(111, projection='polar')
+    ax.plot(phi, mod, c='dimgrey', ls='-', lw=0.5, zorder=-1)
     sc = ax.scatter(phi, mod, c=time, cmap='cividis', marker='o', s=8, zorder=1)
     cb = plt.colorbar(sc, ax=ax, orientation='vertical', fraction=0.15, pad=0.1)
     cb.set_label('Time (s)')

@@ -617,7 +617,7 @@ def plot_voltages_heatmap(data, key, phase='V1_mag', limit=None, save=False):
     plt.show()
 
 
-def plot_machine_dq_current(data, key, plant, save=False):
+def plot_machine_dq_current(data, key, plant, start=0, end=None, save=False):
     """
     Plot generator's armature current in dq-axis reference frame.
 
@@ -631,6 +631,11 @@ def plot_machine_dq_current(data, key, plant, save=False):
     plant : str
         String identifying machine for which signals will
         be plotted, e.g. 'PowerPlant_07'.
+    start : float, default=0
+        Begining time of trajectory processing (s).
+    end : float or None
+        End time of trajectory processing (s). If None,
+        processing all trajectory data.
     save : bool, default=False
         Indicator for saving the figure to external file.
 
@@ -640,6 +645,15 @@ def plot_machine_dq_current(data, key, plant, save=False):
     """
     data = data[key]
     time = data['time'].values
+    dt = time[1] - time[0]
+    if start == 0:
+        s = 0
+    else:
+        s = int(start/dt) + 1
+    if end is None:
+        e = -1
+    else:
+        e = int(end/dt) + 1
 
     id_axis = data[plant + '/id_SM1'].values
     iq_axis = data[plant + '/iq_SM1'].values
@@ -649,11 +663,14 @@ def plot_machine_dq_current(data, key, plant, save=False):
     ax.axhline(y=0, c='dimgrey', lw=1.5, zorder=-1)
     ax.axvline(x=0, c='dimgrey', lw=1.5, zorder=-1)
     # Connect individual time points with lines.
-    ax.plot(id_axis, iq_axis, c='dimgrey', ls='--', lw=0.5, zorder=-1)
+    ax.plot(id_axis[s:e], iq_axis[s:e], c='dimgrey', ls='--', lw=0.5, zorder=-1)
+    ax.text(id_axis[s], iq_axis[s], f't = {start} s', color='red', fontsize=9)
+    ax.text(id_axis[e], iq_axis[e], f't = {end} s', color='red', fontsize=9)
     # Plot individual scatter points color-coded with time.
-    sc = ax.scatter(id_axis, iq_axis, c=time, cmap='Accent',
+    sc = ax.scatter(id_axis[s:e], iq_axis[s:e], c=time[s:e], cmap='cividis',
                     marker='o', s=8, zorder=1)
     cb = plt.colorbar(sc, ax=ax, orientation='vertical', fraction=0.15, pad=0.1)
+    cb.set_label('Time (s)')
     ax.set_xlabel('id (pu)')
     ax.set_ylabel('iq (pu)')
     ax.grid(which='major', axis='both')

@@ -627,10 +627,7 @@ def plot_machine_dq_current(data, key, plant, save=False):
         Dictionary holding simulation data.
     key : str
         String identifying dictionary key with information
-        on type and location of the short-circuit. Then,
-        data[key] is a pandas DataFrame with simulation signals
-        for that particular case, e.g. data['SC3-BUS2'] holds
-        data for the three-phase short circuit at bus number 2.
+        on type and location of the short-circuit.
     plant : str
         String identifying machine for which signals will
         be plotted, e.g. 'PowerPlant_07'.
@@ -642,15 +639,20 @@ def plot_machine_dq_current(data, key, plant, save=False):
     Shows a matplotlib figure.
     """
     data = data[key]
-    id = data[plant + '/id_SM1'].values
-    iq = data[plant + '/iq_SM1'].values
     time = data['time'].values
+
+    id_axis = data[plant + '/id_SM1'].values
+    iq_axis = data[plant + '/iq_SM1'].values
+
     fig = plt.figure(figsize=(5.5, 4.5), layout='constrained')
     ax = fig.add_subplot(111)
     ax.axhline(y=0, c='dimgrey', lw=1.5, zorder=-1)
     ax.axvline(x=0, c='dimgrey', lw=1.5, zorder=-1)
-    ax.plot(id, iq, c='dimgrey', ls='-', lw=0.5, zorder=-1)
-    sc = ax.scatter(id, iq, c=time, cmap='Accent', marker='o', s=8, zorder=1)
+    # Connect individual time points with lines.
+    ax.plot(id_axis, iq_axis, c='dimgrey', ls='--', lw=0.5, zorder=-1)
+    # Plot individual scatter points color-coded with time.
+    sc = ax.scatter(id_axis, iq_axis, c=time, cmap='Accent',
+                    marker='o', s=8, zorder=1)
     cb = plt.colorbar(sc, ax=ax, orientation='vertical', fraction=0.15, pad=0.1)
     ax.set_xlabel('id (pu)')
     ax.set_ylabel('iq (pu)')
@@ -660,11 +662,10 @@ def plot_machine_dq_current(data, key, plant, save=False):
     plt.show()
 
 
-def plot_power_trajectory(data, key, plant, save=False):
+def plot_pq_polar_coordinates(data, key, t_sc, plant, save=False):
     """
     Plot power plant's active and reactive power using a
-    polar plot to show trajectory. This can then be converted
-    to the impedance plane.
+    polar plot. This can be converted to the impedance plane.
 
     Parameters
     ----------
@@ -672,13 +673,11 @@ def plot_power_trajectory(data, key, plant, save=False):
         Dictionary holding simulation data.
     key : str
         String identifying dictionary key with information
-        on type and location of the short-circuit. Then,
-        data[key] is a pandas DataFrame with simulation signals
-        for that particular case, e.g. data['SC3-BUS2'] holds
-        data for the three-phase short circuit at bus number 2.
+        on type and location of the short-circuit.
+    t_sc : float
+        Duration of the short-circuit (s).
     plant : str
-        String identifying machine for which signals will
-        be plotted, e.g. 'PowerPlant_07'.
+        String identifying IBR plant, e.g. 'PV', 'WF', 'PV2', etc.
     save : bool, default=False
         Indicator for saving the figure to external file.
 
@@ -688,16 +687,36 @@ def plot_power_trajectory(data, key, plant, save=False):
     """
     data = data[key]
     time = data['time'].values
-    P = data[plant + '/P'].values
-    Q = data[plant + '/Q'].values
-    Z = P + 1j*Q  # complex value
-    mod = np.abs(Z)
-    phi = np.angle(Z)
+    dt = time[1] - time[0]
+    # Time of SC start, and index points for the SC start and end.
+    sc_start = 0.5
+    t_start = int(sc_start / dt)
+    t_end = int((sc_start + t_sc) / dt)
+
+    P = data[plant + '/P'].values / 1e6  # MW
+    Q = data[plant + '/Q'].values / 1e6  # MVAr
+    S = P + 1j*Q  # complex values
+    mod = np.abs(S)
+    phi = np.angle(S, deg=True)  # degrees
 
     fig = plt.figure(figsize=(5.5, 4.5), layout='constrained')
     ax = fig.add_subplot(111, projection='polar')
-    ax.plot(phi, mod, c='dimgrey', ls='-', lw=0.5, zorder=-1)
-    sc = ax.scatter(phi, mod, c=time, cmap='cividis', marker='o', s=8, zorder=1)
+    # Connect individual time points with lines.
+    ax.plot(phi[10:t_start], mod[10:t_start], c='dimgrey',
+            ls='--', lw=0.5, zorder=-1)
+    ax.plot(phi[t_start:t_end], mod[t_start:t_end], c='red',
+            ls='--', lw=0.5, zorder=-1)
+    ax.plot(phi[t_end:], mod[t_end:], c='dimgrey',
+            ls='--', lw=0.5, zorder=-1)
+    # Mark the starting time of SC.
+    ax.text(phi[t_start], mod[t_start], f't = {sc_start} s',
+            color='red', fontsize=9)
+    # Mark the ending time of SC.
+    ax.text(phi[t_end], mod[t_end], f't = {sc_start + t_sc} s',
+            color='red', fontsize=9)
+    # Plot individual scatter points color-coded with time.
+    sc = ax.scatter(phi[10:], mod[10:], c=time[10:], cmap='cividis',
+                    marker='o', s=8, zorder=1)
     cb = plt.colorbar(sc, ax=ax, orientation='vertical', fraction=0.15, pad=0.1)
     cb.set_label('Time (s)')
     if save:

@@ -680,7 +680,7 @@ def plot_machine_dq_current(data, key, plant, start=0, end=None, save=False):
 def plot_pq_polar_coordinates(data, key, t_sc, plant, save=False):
     """
     Plot power plant's active and reactive power using a
-    polar plot. This can be converted to the impedance plane.
+    polar plot.
 
     Parameters
     ----------
@@ -734,6 +734,69 @@ def plot_pq_polar_coordinates(data, key, t_sc, plant, save=False):
                     marker='o', s=8, zorder=1)
     cb = plt.colorbar(sc, ax=ax, orientation='vertical', fraction=0.15, pad=0.1)
     cb.set_label('Time (s)')
+    if save:
+        plt.savefig(key + '-' + plant + 'Pphi.pdf')
+    plt.show()
+
+
+def plot_pq_rectangular(data, key, t_sc, plant, save=False):
+    """
+    Plot IBR swing trajectory in the PQ coordinate system.
+
+    Parameters
+    ----------
+    data : dictionary
+        Dictionary holding simulation data.
+    key : str
+        String identifying dictionary key with information
+        on type and location of the short-circuit.
+    t_sc : float
+        Duration of the short-circuit (s).
+    plant : str
+        String identifying IBR plant.
+    save : bool, default=False
+        Indicator for saving the figure to external file.
+
+    Returns
+    -------
+    Shows a matplotlib figure.
+    """
+    data = data[key]
+    time = data['time'].values
+    dt = time[1] - time[0]
+    # Time of SC start, and index points for the SC start and end.
+    sc_start = 0.5
+    t_start = int(sc_start / dt)
+    t_end = int((sc_start + t_sc) / dt)
+
+    P = data[plant + '/P'].values / 1e6  # MW
+    Q = data[plant + '/Q'].values / 1e6  # MVAr
+
+    fig = plt.figure(figsize=(5.6, 4.5), layout='constrained')
+    ax = fig.add_subplot(111)
+    # Connect individual time points with lines.
+    ax.plot(P[10:t_start], Q[10:t_start], c='dimgrey',
+            ls='-', lw=0.5, zorder=-1)
+    ax.plot(P[t_start:t_end], Q[t_start:t_end], c='red',
+            ls='-', lw=0.5, zorder=-1)
+    ax.plot(P[t_end:], Q[t_end:], c='dimgrey',
+            ls='-', lw=0.5, zorder=-1)
+    # Mark the beginning.
+    ax.text(P[10], Q[10], 'start', color='navy', fontsize=9)
+    # Mark the starting time of SC.
+    ax.text(P[t_start], Q[t_start], f't = {sc_start} s',
+            color='red', fontsize=9)
+    # Mark the ending time of SC.
+    ax.text(P[t_end], Q[t_end], f't = {sc_start + t_sc} s',
+            color='red', fontsize=9)
+    # Plot individual scatter points color-coded with time.
+    sc = ax.scatter(P[10:], Q[10:], c=time[10:], cmap='cividis',
+                    marker='o', s=8, zorder=1)
+    cb = plt.colorbar(sc, ax=ax, orientation='vertical', fraction=0.15, pad=0.1)
+    cb.set_label('Time (s)')
+    ax.set_xlabel('P (MW)')
+    ax.set_ylabel('Q (MVAr)')
+    ax.grid(which='major', axis='both')
     if save:
         plt.savefig(key + '-' + plant + 'PQ.pdf')
     plt.show()

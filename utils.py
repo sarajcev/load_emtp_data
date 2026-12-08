@@ -451,7 +451,7 @@ def plot_bus_voltages_rms(data, bus, xlim=None, title=False, save=False):
     plt.show()
 
 
-def plot_bus_voltage(data, key, bus, t_sc=0.1, limit=None,
+def plot_bus_voltage(data, bus, t_sc=0.1, limit=None,
                          show_line=True, save=False):
     """
     Plot BUS voltages.
@@ -463,12 +463,6 @@ def plot_bus_voltage(data, key, bus, t_sc=0.1, limit=None,
     ----------
     data : DataFrame
         Pandas DataFrame holding simulation signals.
-    key : str
-        String identifying dictionary key with information
-        on type and location of the short-circuit. Then,
-        data[key] is a pandas DataFrame with simulation signals
-        for that particular case, e.g. data['SC3-BUS2'] holds
-        data for the three-phase short circuit at bus number 2.
     bus : str
         Name of the bus, e.g. 'BUS2'.
     t_sc : float, default=0.1
@@ -485,7 +479,6 @@ def plot_bus_voltage(data, key, bus, t_sc=0.1, limit=None,
     -------
     Show matplotlib figure.
     """
-    data = data[key]
     time = data['time'].values
     mask = data.index[10:]
 
@@ -545,11 +538,11 @@ def plot_bus_voltage(data, key, bus, t_sc=0.1, limit=None,
     cb.set_label('Time (s)')
     fig.tight_layout()
     if save:
-        plt.savefig(key + '-' + bus + '.pdf')
+        plt.savefig(bus + '.pdf')
     plt.show()
 
 
-def plot_voltages_heatmap(data, key, phase='V1_mag', limit=None, save=False):
+def plot_voltages_heatmap(data, phase='V1_mag', limit=None, save=False):
     """ Bus voltages as a heatmap.
 
     Display of a time-evolution of voltage magnitudes,
@@ -561,11 +554,6 @@ def plot_voltages_heatmap(data, key, phase='V1_mag', limit=None, save=False):
     ----------
     data : DataFrame
         Pandas DataFrame holding simulation signals.
-    key : str
-        String identifying dictionary key with information
-        on type and location of the short-circuit. Then,
-        data[key] is a pandas DataFrame with simulation signals
-        for that particular case.
     phase : str, default='V1_mag'
         String identifying which phase will be used for plotting,
         "Vrms_a", "Vrms_b", "Vrms_c", for the RMS voltage in phase
@@ -579,7 +567,6 @@ def plot_voltages_heatmap(data, key, phase='V1_mag', limit=None, save=False):
     -------
     Matplotlib plot with a heatmap display of bus voltages.
     """
-    data = data[key]
     time = data['time'].values
 
     if limit is None:
@@ -613,11 +600,11 @@ def plot_voltages_heatmap(data, key, phase='V1_mag', limit=None, save=False):
     cbar = fig.colorbar(im, ax=ax, pad=0.01)
     cbar.set_label('RMS voltage magnitude (pu)')
     if save:
-        plt.savefig(key+'-heatmap' + '.pdf')
+        plt.savefig('heatmap' + '.pdf')
     plt.show()
 
 
-def plot_machine_dq_current(data, key, plant, start=0, end=None, save=False):
+def plot_machine_dq_current(data, plant, start=0, end=None, save=False):
     """
     Plot generator's armature current in dq-axis reference frame.
 
@@ -625,9 +612,6 @@ def plot_machine_dq_current(data, key, plant, start=0, end=None, save=False):
     ----------
     data : dictionary
         Dictionary holding simulation data.
-    key : str
-        String identifying dictionary key with information
-        on type and location of the short-circuit.
     plant : str
         String identifying machine for which signals will
         be plotted, e.g. 'PowerPlant_07'.
@@ -643,7 +627,6 @@ def plot_machine_dq_current(data, key, plant, start=0, end=None, save=False):
     -------
     Shows a matplotlib figure.
     """
-    data = data[key]
     time = data['time'].values
     dt = time[1] - time[0]
     if start == 0:
@@ -673,11 +656,11 @@ def plot_machine_dq_current(data, key, plant, start=0, end=None, save=False):
     ax.set_ylabel('iq (pu)')
     ax.grid(which='major', axis='both')
     if save:
-        plt.savefig(key + '-' + plant + '_idq.pdf')
+        plt.savefig(plant + '_idq.pdf')
     plt.show()
 
 
-def plot_pq_polar_coordinates(data, key, t_sc, plant, save=False):
+def plot_pq_polar_coordinates(data, t_sc, plant, save=False):
     """
     Plot power plant's active and reactive power using a
     polar plot.
@@ -686,9 +669,6 @@ def plot_pq_polar_coordinates(data, key, t_sc, plant, save=False):
     ----------
     data : dictionary
         Dictionary holding simulation data.
-    key : str
-        String identifying dictionary key with information
-        on type and location of the short-circuit.
     t_sc : float
         Duration of the short-circuit (s).
     plant : str
@@ -700,7 +680,6 @@ def plot_pq_polar_coordinates(data, key, t_sc, plant, save=False):
     -------
     Shows a matplotlib figure.
     """
-    data = data[key]
     time = data['time'].values
     dt = time[1] - time[0]
     # Time of SC start, and index points for the SC start and end.
@@ -735,11 +714,11 @@ def plot_pq_polar_coordinates(data, key, t_sc, plant, save=False):
     cb = plt.colorbar(sc, ax=ax, orientation='vertical', fraction=0.15, pad=0.1)
     cb.set_label('Time (s)')
     if save:
-        plt.savefig(key + '-' + plant + 'Pphi.pdf')
+        plt.savefig(plant + 'Pphi.pdf')
     plt.show()
 
 
-def plot_pq_rectangular(data, key, t_sc, plant, save=False):
+def plot_pq_rectangular(data, t_sc, plant, save=False):
     """
     Plot IBR swing trajectory in the PQ coordinate system.
 
@@ -747,9 +726,6 @@ def plot_pq_rectangular(data, key, t_sc, plant, save=False):
     ----------
     data : dictionary
         Dictionary holding simulation data.
-    key : str
-        String identifying dictionary key with information
-        on type and location of the short-circuit.
     t_sc : float
         Duration of the short-circuit (s).
     plant : str
@@ -761,7 +737,6 @@ def plot_pq_rectangular(data, key, t_sc, plant, save=False):
     -------
     Shows a matplotlib figure.
     """
-    data = data[key]
     time = data['time'].values
     dt = time[1] - time[0]
     # Time of SC start, and index points for the SC start and end.
@@ -772,7 +747,7 @@ def plot_pq_rectangular(data, key, t_sc, plant, save=False):
     P = data[plant + '/P'].values / 1e6  # MW
     Q = data[plant + '/Q'].values / 1e6  # MVAr
 
-    fig = plt.figure(figsize=(5.6, 4.5), layout='constrained')
+    fig = plt.figure(figsize=(5.6, 4.4), layout='constrained')
     ax = fig.add_subplot(111)
     # Connect individual time points with lines.
     ax.plot(P[10:t_start], Q[10:t_start], c='dimgrey',
@@ -798,24 +773,18 @@ def plot_pq_rectangular(data, key, t_sc, plant, save=False):
     ax.set_ylabel('Q (MVAr)')
     ax.grid(which='major', axis='both')
     if save:
-        plt.savefig(key + '-' + plant + 'PQ.pdf')
+        plt.savefig(plant + 'PQ.pdf')
     plt.show()
 
 
-def plot_machine_multi_figure(data, key, plant, save=False):
+def plot_machine_multi_figure(data, plant, save=False):
     """
     Plot machine signals with multiple subplots.
 
     Parameters
     ----------
-    data : dictionary
-        Dictionary holding simulation data.
-    key : str
-        String identifying dictionary key with information
-        on type and location of the short-circuit. Then,
-        data[key] is a pandas DataFrame with simulation signals
-        for that particular case, e.g. data['SC3-BUS2'] holds
-        data for the three-phase short circuit at bus number 2.
+    data : pd.DataFrame
+        Pandas DataFrame holding simulation data.
     plant : str
         String identifying machine for which signals will
         be plotted, e.g. 'PowerPlant_07'.
@@ -828,7 +797,6 @@ def plot_machine_multi_figure(data, key, plant, save=False):
     """
     from matplotlib.gridspec import GridSpec
 
-    data = data[key]
     tsi = 0
     fig = plt.figure(figsize=(6.5, 6), layout='constrained')
     gs = GridSpec(nrows=3, ncols=3, figure=fig)
@@ -875,24 +843,18 @@ def plot_machine_multi_figure(data, key, plant, save=False):
     ax_le2.set_ylabel('iq (pu)')
     ax_le2.grid()
     if save:
-        plt.savefig(key + '-' + plant + '.pdf')
+        plt.savefig(plant + '.pdf')
     plt.show()
 
 
-def plot_ren_multi_figure(data, key, plant, save=False):
+def plot_ren_multi_figure(data, plant, save=False):
     """
     Plot renewables (Wind or PV) signals with multiple subplots.
 
     Parameters
     ----------
-    data : dictionary
-        Dictionary holding simulation data.
-    key : str
-        String identifying dictionary key with information
-        on type and location of the short-circuit. Then,
-        data[key] is a pandas DataFrame with simulation signals
-        for that particular case, e.g. data['SC3-BUS2'] holds
-        data for the three-phase short circuit at bus number 2.
+    data : pd.DataFrame
+        Pandas DataFrame holding simulation data.
     plant : str
         String that identifies if the 'WF' or 'PV' signals will
         be plotted.
@@ -905,7 +867,6 @@ def plot_ren_multi_figure(data, key, plant, save=False):
     """
     from matplotlib.gridspec import GridSpec
 
-    data = data[key]
     fig = plt.figure(figsize=(6.5, 5), layout='constrained')
     gs = GridSpec(nrows=3, ncols=3, figure=fig, height_ratios=[2, 2, 1])
 
@@ -945,7 +906,7 @@ def plot_ren_multi_figure(data, key, plant, save=False):
     ax_bot.set_ylabel('FRT flag')
     ax_bot.grid()
     if save:
-        plt.savefig(key + '-' + plant + '.pdf')
+        plt.savefig(plant + '.pdf')
     plt.show()
 
 

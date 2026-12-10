@@ -660,7 +660,7 @@ def plot_machine_dq_current(data, plant, start=0, end=None, save=False):
     plt.show()
 
 
-def plot_pq_polar_coordinates(data, t_sc, plant, save=False):
+def plot_pq_polar_coordinates(data, t_sc, plant, limit=None, save=False):
     """
     Plot power plant's active and reactive power using a
     polar plot.
@@ -673,6 +673,8 @@ def plot_pq_polar_coordinates(data, t_sc, plant, save=False):
         Duration of the short-circuit (s).
     plant : str
         String identifying IBR plant, e.g. 'PV', 'WF', 'PV2', etc.
+    limit : float or None, default=None
+        Time limit of the voltage display in seconds.
     save : bool, default=False
         Indicator for saving the figure to external file.
 
@@ -681,17 +683,27 @@ def plot_pq_polar_coordinates(data, t_sc, plant, save=False):
     Shows a matplotlib figure.
     """
     time = data['time'].values
-    dt = time[1] - time[0]
-    # Time of SC start, and index points for the SC start and end.
-    sc_start = 0.5
-    t_start = int(sc_start / dt)
-    t_end = int((sc_start + t_sc) / dt)
-
     P = data[plant + '/P'].values / 1e6  # MW
     Q = data[plant + '/Q'].values / 1e6  # MVAr
     S = P + 1j*Q  # complex values
     mod = np.abs(S)
     phi = np.angle(S, deg=True)  # degrees
+
+    # Time of SC start, and index points for the SC start and end.
+    sc_start = 0.5
+    dt = time[1] - time[0]
+    t_start = int(sc_start / dt)
+    t_end = int((sc_start + t_sc) / dt)
+
+    if limit is not None:
+        if limit < (sc_start + t_sc):
+            raise ValueError('Observation interval is too short.')
+        else:
+            # Index of the time limit for plotting.
+            lim = int(limit/dt) + 1
+            time = time[:lim]
+            P = P[:lim]
+            Q = Q[:lim]
 
     fig = plt.figure(figsize=(5.5, 4.5), layout='constrained')
     ax = fig.add_subplot(111, projection='polar')
@@ -718,7 +730,7 @@ def plot_pq_polar_coordinates(data, t_sc, plant, save=False):
     plt.show()
 
 
-def plot_pq_rectangular(data, t_sc, plant, save=False):
+def plot_pq_rectangular(data, t_sc, plant, limit=None, save=False):
     """
     Plot IBR swing trajectory in the PQ coordinate system.
 
@@ -730,6 +742,8 @@ def plot_pq_rectangular(data, t_sc, plant, save=False):
         Duration of the short-circuit (s).
     plant : str
         String identifying IBR plant.
+    limit : float or None, default=None
+        Time limit of the voltage display in seconds.
     save : bool, default=False
         Indicator for saving the figure to external file.
 
@@ -738,14 +752,24 @@ def plot_pq_rectangular(data, t_sc, plant, save=False):
     Shows a matplotlib figure.
     """
     time = data['time'].values
-    dt = time[1] - time[0]
+    P = data[plant + '/P'].values / 1e6  # MW
+    Q = data[plant + '/Q'].values / 1e6  # MVAr
+
     # Time of SC start, and index points for the SC start and end.
     sc_start = 0.5
+    dt = time[1] - time[0]
     t_start = int(sc_start / dt)
     t_end = int((sc_start + t_sc) / dt)
 
-    P = data[plant + '/P'].values / 1e6  # MW
-    Q = data[plant + '/Q'].values / 1e6  # MVAr
+    if limit is not None:
+        if limit < (sc_start + t_sc):
+            raise ValueError('Observation interval is too short.')
+        else:
+            # Index of the time limit for plotting.
+            lim = int(limit/dt) + 1
+            time = time[:lim]
+            P = P[:lim]
+            Q = Q[:lim]
 
     fig = plt.figure(figsize=(5.6, 4.4), layout='constrained')
     ax = fig.add_subplot(111)
